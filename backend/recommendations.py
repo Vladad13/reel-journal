@@ -83,5 +83,5 @@ def _because(reasons):
     if not reasons:
         return ""
     if len(reasons) == 1:
-        return f"Pentru ca ai văzut {reasons[0]}."
-    return f"Pentru ca ai văzut {reasons[0]} și {reasons[1]}."
+        return f"Because you watched {reasons[0]}."
+    return f"Because you watched {reasons[0]} and {reasons[1]}."
