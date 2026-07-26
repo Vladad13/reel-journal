@@ -1,0 +1,77 @@
+/* ---------------- HISTORY ---------------- */
+
+.filters { display: flex; gap: 10px; margin-bottom: 20px; }
+
+.poster-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 180px));
+  gap: 20px;
+  justify-content: start;
+}
+
+.movie-card {
+  background: var(--card);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  transition: transform .12s, box-shadow .12s;
+  position: relative;
+}
+.movie-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+
+.movie-poster {
+  width: 100%; aspect-ratio: 2/3; object-fit: cover;
+  background: #e7dcc6; display: block;
+}
+.movie-poster.empty {
+  display: grid; place-items: center; color: var(--ink-faint);
+  font-size: 12px; text-align: center; padding: 10px;
+}
+
+.movie-body { padding: 11px 12px 13px; }
+.movie-body .type-badge { margin-bottom: 7px; }
+.movie-title {
+  font-family: 'Playfair Display', serif;
+  font-weight: 600; font-size: 15px; line-height: 1.2;
+  color: var(--ink); margin-bottom: 8px;
+}
+.movie-tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
+.movie-tags .tag { font-size: 10.5px; padding: 2px 8px; }
+.movie-date { font-size: 11.5px; color: var(--ink-faint); margin-bottom: 7px; }
+
+.stars { display: flex; gap: 2px; font-size: 15px; }
+.star { color: #ddd0b8; cursor: pointer; transition: color .1s; }
+.star.on { color: var(--gold); }
+
+.card-del {
+  position: absolute; top: 8px; right: 8px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: rgba(38,33,29,.75); color: #fff; border: none;
+  cursor: pointer; font-size: 12px; opacity: 0;
+  transition: opacity .12s;
+}
+.movie-card:hover .card-del { opacity: 1; }
+.card-del:hover { background: var(--accent); }
+
+.empty-state {
+  background: var(--card); border: 1px dashed var(--line);
+  border-radius: var(--r-lg); padding: 44px; text-align: center;
+  color: var(--ink-soft);
+}
+.empty-state strong { display: block; font-size: 16px; color: var(--ink); margin-bottom: 6px;
+  font-family: 'Playfair Display', serif; }
+
+  /* --- nota personala pe card --- */
+.movie-note {
+  margin-top: 9px; font-family: 'Caveat', cursive; font-size: 15px;
+  color: #6a5c44; line-height: 1.25; cursor: pointer;
+  border-left: 2px solid var(--accent); padding-left: 8px;
+}
+.movie-note:hover { color: var(--accent); }
+.note-add {
+  margin-top: 9px; background: none; border: 1px dashed var(--tag-line);
+  color: var(--ink-soft); font-family: inherit; font-size: 11px;
+  padding: 3px 9px; border-radius: 12px; cursor: pointer;
+}
+.note-add:hover { border-color: var(--accent); color: var(--accent); }
