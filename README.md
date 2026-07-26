@@ -2,6 +2,8 @@
 
 A local first desktop application for keeping track of the movies and series you watch. It stores a personal history with ratings and notes, suggests titles based on your history, and shows what is trending and recently released. All personal data stays on your machine in a local SQLite file.
 
+A local first desktop app for Windows. A prebuilt executable is available under Releases; no Python needed to run it.
+
 ## Screenshots
 
 Search a title and edit the details before saving:
