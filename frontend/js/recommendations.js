@@ -9,21 +9,21 @@ const Recs = (() => {
 
   async function load(force) {
     if (!stale && !force) return;
-    setStatus('Îți caut recomandări pe baza istoricului…');
+    setStatus('Finding recommendations based on your history...');
     document.getElementById('rec-grid').innerHTML = '';
 
     let res;
     try { res = await api().get_recommendations(); }
-    catch (e) { setStatus('Ceva n-a mers: ' + e); return; }
+    catch (e) { setStatus('Something went wrong: ' + e); return; }
 
     stale = false;
 
     if (res.reason === 'offline') { setStatus(''); if (window.showOffline) showOffline(); return; }
-    if (res.reason === 'no_key') { setStatus('Lipsește cheia TMDB.'); return; }
+    if (res.reason === 'no_key') { setStatus('Missing TMDB key.'); return; }
     if (!res.ready && res.reason === 'empty') {
-      setStatus('Adaugă câteva titluri în History și îți sugerez de acolo.'); return;
+      setStatus('Add a few titles to History and I will suggest from there.'); return;
     }
-    if (!res.items || !res.items.length) { setStatus('Nu am găsit sugestii momentan.'); return; }
+    if (!res.items || !res.items.length) { setStatus('No suggestions right now.'); return; }
 
     setStatus('');
     renderRecs(res.items);
@@ -48,7 +48,7 @@ const Recs = (() => {
         <div class="rec-title">${esc(i.title)}</div>
         <div class="rec-tags"><span class="type-badge">${badge}</span>${tags}</div>
         <div class="rec-because">${esc(i.because || '')}</div>
-        <button class="rec-add" data-item='${esc(JSON.stringify(i))}' title="Adaugă la watchlist">+</button>
+        <button class="rec-add" data-item='${esc(JSON.stringify(i))}' title="Add to watchlist">+</button>
       </div>
     </div>`;
   }
@@ -70,7 +70,7 @@ const Recs = (() => {
 })();
 
 
-/* ------- Trending (ce e in voga global saptamana asta) ------- */
+/* ------- Trending (what is popular globally this week) ------- */
 const Trend = (() => {
   let stale = true;
   function api() { return window.pywebview.api; }
@@ -79,17 +79,17 @@ const Trend = (() => {
 
   async function load(force) {
     if (!stale && !force) return;
-    setStatus('Văd ce e în vogă…');
+    setStatus('Loading what is trending...');
     document.getElementById('trend-grid').innerHTML = '';
 
     let res;
     try { res = await api().get_trending(); }
-    catch (e) { setStatus('Ceva n-a mers: ' + e); return; }
+    catch (e) { setStatus('Something went wrong: ' + e); return; }
     stale = false;
 
     if (res.reason === 'offline') { setStatus(''); if (window.showOffline) showOffline(); return; }
-    if (res.reason === 'no_key') { setStatus('Lipsește cheia TMDB.'); return; }
-    if (!res.items || !res.items.length) { setStatus('Nimic de afișat.'); return; }
+    if (res.reason === 'no_key') { setStatus('Missing TMDB key.'); return; }
+    if (!res.items || !res.items.length) { setStatus('Nothing to show.'); return; }
 
     setStatus('');
     render(res.items);
@@ -108,7 +108,7 @@ const Trend = (() => {
       : `<div class="movie-poster empty">${esc(i.title)}</div>`;
     const badge = i.media_type === 'tv' ? 'Series' : 'Movie';
     const mark = i.in_library
-      ? `<span class="in-lib">✓ în bibliotecă</span>`
+      ? `<span class="in-lib">✓ in library</span>`
       : `<button class="btn-mark card-add" data-item='${esc(JSON.stringify(i))}'>+ Watchlist</button>`;
     return `<div class="movie-card">
       ${poster}
@@ -127,7 +127,7 @@ const Trend = (() => {
       year: data.year, genres: [], poster: data.poster, status: 'Watchlist', rating: 0,
     });
     if (res.ok) {
-      btn.outerHTML = `<span class="in-lib">✓ adăugat</span>`;
+      btn.outerHTML = `<span class="in-lib">✓ added</span>`;
       if (window.Watchlist) Watchlist.markStale();
       if (window.History) History.markStale();
     }
@@ -139,7 +139,8 @@ const Trend = (() => {
 window.Recs = Recs;
 window.Trend = Trend;
 
-/* ------- News: ce a aparut recent (descoperire, fara matching pe gusturi) ------- */
+
+/* ------- News: what was released recently (discovery, no taste matching) ------- */
 const News = (() => {
   let stale = true;
   function api() { return window.pywebview.api; }
@@ -148,17 +149,17 @@ const News = (() => {
 
   async function load(force) {
     if (!stale && !force) return;
-    setStatus('Văd ce a apărut recent…');
+    setStatus('Loading recent releases...');
     document.getElementById('news-grid').innerHTML = '';
 
     let res;
     try { res = await api().get_new_releases(); }
-    catch (e) { setStatus('Ceva n-a mers: ' + e); return; }
+    catch (e) { setStatus('Something went wrong: ' + e); return; }
     stale = false;
 
     if (res.reason === 'offline') { setStatus(''); if (window.showOffline) showOffline(); return; }
-    if (res.reason === 'no_key') { setStatus('Lipsește cheia TMDB.'); return; }
-    if (!res.items || !res.items.length) { setStatus('Nimic de afișat.'); return; }
+    if (res.reason === 'no_key') { setStatus('Missing TMDB key.'); return; }
+    if (!res.items || !res.items.length) { setStatus('Nothing to show.'); return; }
 
     setStatus('');
     render(res.items);
@@ -177,7 +178,7 @@ const News = (() => {
       : `<div class="movie-poster empty">${esc(i.title)}</div>`;
     const badge = i.media_type === 'tv' ? 'Series' : 'Movie';
     const mark = i.in_library
-      ? `<span class="in-lib">✓ în bibliotecă</span>`
+      ? `<span class="in-lib">✓ in library</span>`
       : `<button class="btn-mark card-add" data-item='${esc(JSON.stringify(i))}'>+ Watchlist</button>`;
     return `<div class="movie-card">
       ${poster}
@@ -196,7 +197,7 @@ const News = (() => {
       year: data.year, genres: [], poster: data.poster, status: 'Watchlist', rating: 0,
     });
     if (res.ok) {
-      btn.outerHTML = `<span class="in-lib">✓ adăugat</span>`;
+      btn.outerHTML = `<span class="in-lib">✓ added</span>`;
       if (window.Watchlist) Watchlist.markStale();
       if (window.History) History.markStale();
     }

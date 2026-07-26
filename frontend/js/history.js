@@ -45,13 +45,13 @@ const History = (() => {
 
     if (!items.length) {
       grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
-        <strong>Încă nimic în colecție</strong>
-        Caută un titlu în Search și adaugă-l — apare aici.</div>`;
+        <strong>Nothing in your collection yet</strong>
+        Search for a title and add it. It shows up here.</div>`;
       return;
     }
     if (!data.length) {
       grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
-        Niciun titlu pentru filtrele astea.</div>`;
+        No titles match these filters.</div>`;
       return;
     }
 
@@ -72,11 +72,11 @@ const History = (() => {
 
     const note = (i.notes || '').trim();
     const noteHtml = note
-      ? `<div class="movie-note" data-note="${i.id}" title="Editează nota">“${esc(note)}”</div>`
-      : `<button class="note-add" data-note="${i.id}">+ notă</button>`;
+      ? `<div class="movie-note" data-note="${i.id}" title="Edit note">"${esc(note)}"</div>`
+      : `<button class="note-add" data-note="${i.id}">+ note</button>`;
 
     return `<div class="movie-card">
-      <button class="card-del" data-del="${i.id}" title="Șterge">✕</button>
+      <button class="card-del" data-del="${i.id}" title="Delete">✕</button>
       ${poster}
       <div class="movie-body">
         <span class="type-badge">${badge}</span>
@@ -111,15 +111,14 @@ const History = (() => {
         render();
       }));
 
-    // editare nota (click pe nota existenta sau pe butonul "+ nota")
     grid.querySelectorAll('[data-note]').forEach(el =>
       el.addEventListener('click', async e => {
         e.stopPropagation();
         const id = +el.dataset.note;
         const it = items.find(x => x.id === id);
         const current = it ? (it.notes || '') : '';
-        const text = prompt('Nota ta despre acest titlu:', current);
-        if (text === null) return;               // a apasat Cancel
+        const text = prompt('Your note about this title:', current);
+        if (text === null) return;
         await api().update_item(id, { notes: text });
         if (it) it.notes = text;
         render();

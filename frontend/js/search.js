@@ -1,9 +1,12 @@
 /* Search: scrii un titlu -> apar mai multe rezultate, unul sub altul.
    Dai click pe cel dorit -> se deschide cardul editabil -> Add to my history. */
 
+/* Search: type a title -> several results appear, one below another.
+   Click the one you want -> the editable card opens -> Add to my history. */
+
 const Search = (() => {
-  let current = null;   // rezultatul ales (editabil)
-  let genres = [];      // genurile curente (editabile)
+  let current = null;   // the chosen result (editable)
+  let genres = [];      // current genres (editable)
 
   function api() { return window.pywebview.api; }
 
@@ -24,23 +27,23 @@ const Search = (() => {
     el.className = 'search-status' + (isError ? ' error' : '');
   }
 
-  // ---- pasul 1: lista de rezultate --------------------------------------
+  // step 1: list of results
   async function doSearch(query) {
     query = (query || '').trim();
     if (!query) return;
-    setStatus('Caut „' + query + '”…');
+    setStatus('Searching for "' + query + '"...');
     document.getElementById('search-result').innerHTML = '';
 
     let res;
     try { res = await api().search_title(query); }
-    catch (e) { setStatus('Ceva n-a mers: ' + e, true); return; }
+    catch (e) { setStatus('Something went wrong: ' + e, true); return; }
 
-    if (res.error === 'offline') { setStatus('Ești offline — căutarea are nevoie de internet.', true); if (window.showOffline) showOffline(); return; }
-    if (res.error === 'no_key') { setStatus('Lipsește cheia TMDB. Pune-o în config.py sau tmdb_key.txt.', true); return; }
+    if (res.error === 'offline') { setStatus('You are offline. Search needs an internet connection.', true); if (window.showOffline) showOffline(); return; }
+    if (res.error === 'no_key') { setStatus('Missing TMDB key. Add it in config.py or tmdb_key.txt.', true); return; }
     if (res.error) { setStatus(res.error, true); return; }
-    if (!res.found || !res.results.length) { setStatus('Nu am găsit nimic pentru „' + query + '”.', true); return; }
+    if (!res.found || !res.results.length) { setStatus('No results found for "' + query + '".', true); return; }
 
-    setStatus(res.results.length + ' rezultate — alege unul:');
+    setStatus(res.results.length + ' results -> pick one:');
     renderList(res.results);
   }
 
@@ -65,13 +68,13 @@ const Search = (() => {
       row.addEventListener('click', () => pick(+row.dataset.id, row.dataset.type)));
   }
 
-  // ---- pasul 2: cardul editabil pentru rezultatul ales ------------------
+  // step 2: the editable card for the chosen result
   async function pick(tmdbId, mediaType) {
-    setStatus('Aduc detaliile…');
+    setStatus('Loading details...');
     let res;
     try { res = await api().pick_title(tmdbId, mediaType); }
-    catch (e) { setStatus('Ceva n-a mers: ' + e, true); return; }
-    if (res.error === 'offline') { setStatus('Ești offline.', true); if (window.showOffline) showOffline(); return; }
+    catch (e) { setStatus('Something went wrong: ' + e, true); return; }
+    if (res.error === 'offline') { setStatus('You are offline.', true); if (window.showOffline) showOffline(); return; }
     if (res.error) { setStatus(res.error, true); return; }
 
     setStatus('');
@@ -84,10 +87,10 @@ const Search = (() => {
     const r = current;
     const posterHtml = r.poster
       ? `<img class="result-poster" src="${r.poster}" alt="">`
-      : `<div class="result-poster empty">fără poster</div>`;
+      : `<div class="result-poster empty">no poster</div>`;
 
     document.getElementById('search-result').innerHTML = `
-      <button class="back-link" id="back-link">← înapoi la rezultate</button>
+      <button class="back-link" id="back-link">← back to results</button>
       <div class="result-card">
         ${posterHtml}
         <div class="result-fields">
@@ -108,8 +111,8 @@ const Search = (() => {
             <textarea class="field-textarea" id="e-overview">${esc(r.overview)}</textarea>
           </div>
           <div class="field">
-            <label class="field-label">My note <span style="text-transform:none;color:var(--accent)">(ce zici tu despre el)</span></label>
-            <textarea class="field-textarea" id="e-notes" placeholder="Părerea ta, un citat, de ce ți-a plăcut…" style="min-height:60px"></textarea>
+            <label class="field-label">My note <span style="text-transform:none;color:var(--accent)">(your own take)</span></label>
+            <textarea class="field-textarea" id="e-notes" placeholder="Your opinion, a quote, why you liked it..." style="min-height:60px"></textarea>
           </div>
         </div>
         <div class="result-side">
@@ -122,7 +125,7 @@ const Search = (() => {
           </div>
           <div class="watch-note">
             <label class="field-label">Where to watch</label>
-            <input id="e-watch" placeholder="Netflix, download, …">
+            <input id="e-watch" placeholder="Netflix, download, ...">
             <label class="field-label">Status</label>
             <select id="e-status" style="font-family:'Caveat',cursive;font-size:18px">
               <option>Watched</option><option>Watchlist</option>
@@ -146,7 +149,7 @@ const Search = (() => {
     box.querySelectorAll('.tag-x').forEach(x =>
       x.addEventListener('click', () => { genres.splice(+x.dataset.i, 1); renderGenres(); }));
     document.getElementById('genre-add').addEventListener('click', () => {
-      const g = prompt('Adaugă gen:');
+      const g = prompt('Add genre:');
       if (g && g.trim()) { genres.push(g.trim()); renderGenres(); }
     });
   }
@@ -175,7 +178,7 @@ const Search = (() => {
       if (window.Stats) Stats.markStale();
       if (window.Watchlist) Watchlist.markStale();
     } else {
-      setStatus(res.error || 'Nu am putut salva.', true);
+      setStatus(res.error || 'Could not save.', true);
     }
   }
 

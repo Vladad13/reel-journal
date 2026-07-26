@@ -21,8 +21,8 @@ const Stats = (() => {
     const body = document.getElementById('stats-body');
     if (!s.total_watched && !s.watchlist) {
       body.innerHTML = `<div class="empty-state">
-        <strong>Încă nu sunt date</strong>
-        Adaugă câteva titluri în History și statisticile apar aici.</div>`;
+        <strong>No data yet</strong>
+        Add a few titles to History and statistics show up here.</div>`;
       return;
     }
 
@@ -32,7 +32,7 @@ const Stats = (() => {
         <span class="bar-label">${esc(g.genre)}</span>
         <div class="bar-track"><div class="bar-fill" style="width:${(g.count / maxGenre) * 100}%"></div></div>
         <span class="bar-count">${g.count}</span>
-      </div>`).join('') || '<p class="muted">Niciun gen încă.</p>';
+      </div>`).join('') || '<p class="muted">No genres yet.</p>';
 
     body.innerHTML = `
       <div class="stat-cards">
@@ -68,12 +68,11 @@ const Stats = (() => {
     renderTimeline();
   }
 
-   function renderTimeline() {
+  function renderTimeline() {
     const series = (data.timeline && data.timeline[period]) || [];
     const chart = document.getElementById('timeline-chart');
-    if (!series.length) { chart.innerHTML = '<p class="muted">Nimic de arătat aici.</p>'; return; }
+    if (!series.length) { chart.innerHTML = '<p class="muted">Nothing to show here.</p>'; return; }
 
-    // dimensiuni interne ale graficului (viewBox scalabil)
     const W = 760, H = 220, padX = 30, padTop = 34, padBot = 38;
     const n = series.length;
     const max = Math.max(1, ...series.map(x => x.count));
@@ -84,7 +83,6 @@ const Stats = (() => {
     const Y = c => padTop + innerH * (1 - c / max);
     const pts = series.map((s, i) => ({ x: X(i), y: Y(s.count), count: s.count, label: s.label }));
 
-    // curba lina (Catmull-Rom -> Bezier)
     const line = smooth(pts);
     const base = padTop + innerH;
     const area = `${line} L ${pts[n - 1].x} ${base} L ${pts[0].x} ${base} Z`;
@@ -109,7 +107,6 @@ const Stats = (() => {
       </svg>`;
   }
 
-  // transforma o serie de puncte intr-o curba neteda (control points din vecini)
   function smooth(pts) {
     if (pts.length < 2) return pts.length ? `M ${pts[0].x} ${pts[0].y}` : '';
     let d = `M ${pts[0].x} ${pts[0].y}`;

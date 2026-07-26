@@ -18,8 +18,8 @@ const Watchlist = (() => {
     const grid = document.getElementById('watchlist-grid');
     if (!items.length) {
       grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
-        <strong>Watchlist gol</strong>
-        Adaugă titluri din Recommendations sau Trending (butonul +) și apar aici.</div>`;
+        <strong>Watchlist is empty</strong>
+        Add titles from Recommendations or Trending (the + button) and they show up here.</div>`;
       return;
     }
     grid.innerHTML = items.map(cardHtml).join('');
@@ -33,13 +33,13 @@ const Watchlist = (() => {
     const badge = i.media_type === 'tv' ? 'Series' : 'Movie';
     const tags = (i.genres || []).slice(0, 3).map(g => `<span class="tag">${esc(g)}</span>`).join('');
     return `<div class="movie-card">
-      <button class="card-del" data-del="${i.id}" title="Șterge">✕</button>
+      <button class="card-del" data-del="${i.id}" title="Delete">✕</button>
       ${poster}
       <div class="movie-body">
         <span class="type-badge">${badge}</span>
         <div class="movie-title">${esc(i.title)}</div>
         <div class="movie-tags">${tags}</div>
-        <button class="btn-mark" data-watched="${i.id}">✓ Am văzut</button>
+        <button class="btn-mark" data-watched="${i.id}">✓ Watched</button>
       </div>
     </div>`;
   }
